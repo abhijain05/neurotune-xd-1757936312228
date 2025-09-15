@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebDynpro xmlns="http://www.sap.com/wd/webdynpro">
+  <View name="MainOrdersView">
+    <Title>SAPUI5 App</Title>
+    <Layout>
+      <VerticalFlowLayout id="mainLayout">
+        <!-- Search Section -->
+        <Group id="searchGroup" text="" tooltip="Search section">
+          <MatrixLayout id="searchMatrix" colCount="2" rowCount="1">
+            <MatrixData row="1" col="1">
+              <InputField id="searchField" value="{/searchQuery}" width="300px" tooltip="Enter search term"/>
+            </MatrixData>
+            <MatrixData row="1" col="2">
+              <Button id="goButton" text="Go" tooltip="Execute search" onAction="onGoAction"/>
+            </MatrixData>
+          </MatrixLayout>
+        </Group>
+
+        <!-- Filter Section -->
+        <Group id="filterGroup" text="" tooltip="Filter section">
+          <TextView id="filterTitle" text="Filter" design="h2" width="100%"/>
+          <MatrixLayout id="filterMatrix" colCount="2" rowCount="1">
+            <MatrixData row="1" col="1">
+              <Label id="statusLabel" text="Status"/>
+            </MatrixData>
+            <MatrixData row="1" col="2">
+              <DropDownByIndex id="statusFilter" value="{/filterStatusKey}" width="150px" onSelect="onStatusFilterSelect" tooltip="Select order status">
+                <Items>
+                  <CollectionDataSource id="statusOptionsDS" path="/StatusOptions">
+                    <DropDownByIndexItem id="statusItemTemplate" key="{key}" value="{value}"/>
+                  </CollectionDataSource>
+                </Items>
+              </DropDownByIndex>
+            </MatrixData>
+          </MatrixLayout>
+        </Group>
+
+        <!-- Orders Table -->
+        <Table id="ordersTable" dataSource="{/OrderData}" tooltip="List of orders" visibleRowCount="4">
+          <Columns>
+            <Column id="colOrderID" header="Order ID">
+              <TextView id="txtOrderID" text="{orderID}" width="100%"/>
+            </Column>
+            <Column id="colProduct" header="Product">
+              <TextView id="txtProduct" text="{product}" width="100%"/>
+            </Column>
+            <Column id="colStatus" header="Status">
+              <TextView id="txtStatus" text="{status}" width="100%"/>
+            </Column>
+            <Column id="colAmount" header="Amount">
+              <TextView id="txtAmount" text="{amount}" width="100%"/>
+            </Column>
+          </Columns>
+        </Table>
+
+      </VerticalFlowLayout>
+    </Layout>
+  </View>
+  <Controller name="MainOrdersViewController">
+    <Context>
+      <Node name="searchQuery" type="String" default="''"/>
+      <Node name="filterStatusKey" type="String" default="''"/>
+      <Node name="StatusOptions" isMultiple="true" type="com.example.wd.StatusOption">
+        <NodeElement name="StatusOption">
+          <Attribute name="key" type="String"/>
+          <Attribute name="value" type="String"/>
+        </NodeElement>
+      </Node>
+      <Node name="OrderData" isMultiple="true" type="com.example.wd.OrderItem">
+        <NodeElement name="OrderItem">
+          <Attribute name="orderID" type="String"/>
+          <Attribute name="product" type="String"/>
+          <Attribute name="status" type="String"/>
+          <Attribute name="amount" type="String"/>
+        </NodeElement>
+      </Node>
+    </Context>
+    <Methods>
+      <Method name="onGoAction" event="onAction" signature="void (Object event)">
+        <Documentation>
+          Handles the search action when the 'Go' button is pressed.
+        </Documentation>
+        <Body>
+          <![CDATA[
+            String currentSearchQuery = wdContext.currentContextElement().getSearchQuery();
+            // Implement search logic based on currentSearchQuery
+            // For example, filter wdContext.nodeOrderData()
+            wdComponentAPI.getMessageManager().reportMessage(IMessageManager.createMessage(
+              IMessageManager.SUCCESS, "Search initiated for: " + currentSearchQuery, null, null));
+          ]]>
+        </Body>
+      </Method>
+      <Method name="onStatusFilterSelect" event="onSelect" signature="void (Object event)">
+        <Documentation>
+          Handles selection in the status filter dropdown.
+        </Documentation>
+        <Body>
+          <![CDATA[
+            String selectedStatusKey = wdContext.currentContextElement().getFilterStatusKey();
+            // Implement filter logic based on selectedStatusKey
+            // For example, filter wdContext.nodeOrderData()
+            wdComponentAPI.getMessageManager().reportMessage(IMessageManager.createMessage(
+              IMessageManager.INFORMATION, "Filter by status: " + selectedStatusKey, null, null));
+          ]]>
+        </Body>
+      </Method>
+      <Method name="wdDoInit" signature="void ()">
+        <Documentation>
+          Initializes the view context with default values and example data.
+        </Documentation>
+        <Body>
+          <![CDATA[
+            // Populate StatusOptions for the dropdown
+            wdContext.nodeStatusOptions().addElement().setKey("ALL").setValue("Status"); // Default text from image
+            wdContext.nodeStatusOptions().addElement().setKey("IN_PROCESS").setValue("In Process");
+            wdContext.nodeStatusOptions().addElement().setKey("SHIPPED").setValue("Shipped");
+            wdContext.currentContextElement().setFilterStatusKey("ALL"); // Set default selected key
+
+            // Populate OrderData for the table
+            wdContext.nodeOrderData().addElement().setOrderID("050").setProduct("Lamp").setStatus("In Process").setAmount("€ 45,00");
+            wdContext.nodeOrderData().addElement().setOrderID("081").setProduct("Phone").setStatus("Shipped").setAmount("€ 200,00");
+            wdContext.nodeOrderData().addElement().setOrderID("109").setProduct("Tablet").setStatus("Shipped").setAmount("€ 300,00");
+            wdContext.nodeOrderData().addElement().setOrderID("123").setProduct("Chair").setStatus("In Process").setAmount("€ 70,00");
+          ]]>
+        </Body>
+      </Method>
+    </Methods>
+  </Controller>
+</WebDynpro>
